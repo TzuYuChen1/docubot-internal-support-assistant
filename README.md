@@ -1,75 +1,66 @@
-# DocuBot
+# DocuBot | Internal Support & Knowledge Assistant
 
-DocuBot is an internal knowledge and documentation-operations assistant for SaaS support teams. Agents use it to verify policies and procedures before replying to customers; it complements rather than replaces help desks such as Zendesk, Intercom, or Freshdesk.
+A citation-grounded RAG prototype for SaaS support teams, with a dashboard for spotting recurring issues and documentation gaps.
 
-DocuBot is a local Streamlit prototype for citation-grounded SaaS documentation support. It retrieves relevant passages, refuses questions with insufficient evidence, validates citations, and preserves source metadata.
+📍 University of Minnesota · Carlson School of Management · MSBA 6461 · Individual project  
+▶️ [Watch the Streamlit demo](demo/DocuBot_Streamlit_Demo.mp4)
 
-## Demo
+---
 
-[Watch the Streamlit walkthrough](demo/DocuBot_Streamlit_Demo.mp4). The bundled support-case CSVs are synthetic examples. The app creates its local database and search index as needed; neither is included in this repository.
+## Project Overview
 
-## Setup
+Support agents need to verify policies and procedures before replying to customers. DocuBot searches internal documentation, shows the passages behind an answer, and flags questions it cannot answer from the available evidence. The analytics view helps support teams decide which documentation to update first.
 
-```bash
-cd docubot
+## What I Built
+
+- **Knowledge retrieval:** Ingests Markdown and PDFs, keeps section and page metadata, and retrieves relevant passages with sentence-transformers and FAISS.
+- **Answer and escalation workflow:** Checks evidence before generation, validates citations afterward, and routes unsupported questions to a configurable escalation path. The Zendesk handoff is simulated locally.
+- **Support analytics:** Uses SQLite to log interactions and feedback. The Streamlit dashboard summarizes CSV or Excel cases by topic, handling time, satisfaction, and escalation rate, and links recurring issues to potential documentation gaps. An ROI calculator models scenarios; it does not report realized savings.
+
+## Evaluation
+
+The recorded acceptance test used **20 curated questions** across payments, checkout, and webhooks: 15 answerable and five intentionally unsupported. Retrieval found the expected source in its top four results for **15/15 answerable questions**. In the final generation-enabled run, **20/20 answer-or-escalate decisions** matched the expected behavior, and **15/15 answerable responses** were judged grounded and correct in manual review. These results describe a small demo set, not production performance. See the [evaluation notes and limitations](acceptance/README.md).
+
+## Tools & Technologies
+
+| Layer | Technology |
+| --- | --- |
+| App and dashboard | Python · Streamlit |
+| Embeddings and search | sentence-transformers (all-MiniLM-L6-v2) · FAISS |
+| Answer generation | OpenAI API |
+| Local storage | SQLite |
+
+## Repository Structure
+
+| Path | Contents |
+| --- | --- |
+| [app.py](app.py) · [docubot/](docubot/) | Streamlit app and core modules |
+| [demo/](demo/) · [demo_corpus/](demo_corpus/) | Walkthrough video and demo documents with source notes |
+| [demo_support_cases.csv](demo_support_cases.csv) · [demo_support_operations.csv](demo_support_operations.csv) | Synthetic support cases |
+| [tests/](tests/) · [acceptance/](acceptance/) · [scripts/run_acceptance.py](scripts/run_acceptance.py) | Unit tests, evaluation inputs and results, and the evaluation runner |
+
+## Run Locally
+
+From the repository root:
+
+~~~bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-```
+~~~
 
-Add an OpenAI API key to `.env`, then run:
+Add your OpenAI API key to .env, then run:
 
-```bash
+~~~bash
 streamlit run app.py
-```
+~~~
 
-The first indexing run downloads the configured sentence-transformers model. Uploaded documents and the generated index remain local.
+In **Admin**, select **Load bundled demo corpus**. The first indexing run downloads the embedding model. In **Support analytics**, select **Load demo support data** to try the synthetic cases. Uploaded documents, the generated index, and the SQLite database stay local and are not included in the repository.
 
-## Current vertical slice
+~~~bash
+python -m unittest discover -s tests -v
+python scripts/run_acceptance.py
+~~~
 
-- Markdown and PDF ingestion with source metadata
-- Paragraph-aware token-estimate chunking
-- Local sentence-transformers embeddings and FAISS retrieval
-- Strong, Limited, and Insufficient evidence policies
-- Pre-generation refusal for insufficient evidence
-- Prompt-local citation labels with post-generation validation
-- Streamlit internal agent assistant, upload, indexing, and source inspection
-- Persistent chat interaction and feedback logging in SQLite
-- Real-usage documentation gap dashboard
-- Configurable escalation routes and structured escalation requests
-- Mock Zendesk ticket creation with local ticket IDs, status, and team assignment
-- Local CSV/Excel support-case analytics for frequent issues, handling time, satisfaction, and escalation rate
-- Support-case topics linked to existing or potential documentation gaps
-- Non-destructive document add, replace, and delete controls
-- Agent-time ROI calculator based on monthly documentation-lookup tickets, minutes saved, labor cost, and product price
-
-## Local data
-
-Runtime data is created under `data/` and excluded from version control:
-
-- `data/index/`: local embeddings and chunk metadata
-- `data/docubot.db`: interactions, feedback, and mock Zendesk tickets
-- `data/escalation_routes.json`: editable support routing configuration
-
-Deleting or rebuilding the document index does not delete the interaction database.
-
-## Tests
-
-Core tests do not require model downloads or API access:
-
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-## Demo and acceptance run
-
-The Admin tab has a **Load bundled demo corpus** button for the curated Payments, Checkout, and Webhooks material. To run the 20-question acceptance set without making OpenAI calls:
-
-The **Support analytics** tab accepts CSV or Excel exports without requiring a question column. It can group cases by category or tags, calculate handling time, satisfaction, and escalation rate, and optionally use summary/description text for documentation-gap linking. Use `demo_support_operations.csv` for a no-question-column demo.
-
-```bash
-.venv/bin/python scripts/run_acceptance.py
-```
-
-See `acceptance/README.md` for the baseline metrics and known limitations.
+The acceptance runner defaults to retrieval-only evaluation. Add --with-generation to evaluate generated answers with your API key.
