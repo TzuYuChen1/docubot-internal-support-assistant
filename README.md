@@ -3,7 +3,11 @@
 A citation-grounded RAG prototype for SaaS support teams, with a dashboard for spotting recurring issues and documentation gaps.
 
 📍 University of Minnesota · Carlson School of Management · MSBA 6461 · Individual project  
-▶️ [Watch the Streamlit demo](demo/DocuBot_Streamlit_Demo.mp4)
+## Demo
+
+https://github.com/user-attachments/assets/fa356a94-75a5-4033-ab64-e1c2f66c5155
+
+[Download the MP4](demo/DocuBot_Streamlit_Demo.mp4?raw=true)
 
 ---
 
